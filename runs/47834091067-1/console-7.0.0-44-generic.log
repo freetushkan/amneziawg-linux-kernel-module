@@ -1,0 +1,598 @@
+cSeaBIOS (version 1.16.3-debian-1.16.3-2)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+7EFCADD0+7EF0ADD0 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+@@ BEGIN strict
+@@C c3 AmneziaWG 3.x|header protection, random trailers, content padding, S1-S4, H ranges
+@@C c3nohp AmneziaWG 3.x, no HeaderProtectionKey|random trailers, content padding, S1-S4, H ranges
+@@C c2 AmneziaWG 2.x|S1-S4, H ranges
+@@C c2nos AmneziaWG 2.x, no S3/S4|S1/S2, H ranges
+@@C c1 AmneziaWG 1.x|S1/S2, fixed H (range low bounds)
+@@C wg WireGuard|in-tree wireguard.ko
+1. Client-initiated handshakes
+  PASS c3 reaches the server
+@@R t1.connect.c3 pass c3 reaches the server
+  PASS c3nohp reaches the server
+@@R t1.connect.c3nohp pass c3nohp reaches the server
+  PASS c2 reaches the server
+@@R t1.connect.c2 pass c2 reaches the server
+  PASS c2nos reaches the server
+@@R t1.connect.c2nos pass c2nos reaches the server
+  PASS c1 reaches the server
+@@R t1.connect.c1 pass c1 reaches the server
+  PASS wg reaches the server
+@@R t1.connect.wg pass wg reaches the server
+  PASS server sees c3 as 'full protocol'
+@@R t1.detect.c3 pass server sees c3 as 'full protocol'
+  PASS server sees c3nohp as 'AmneziaWG 3.x without header protection'
+@@R t1.detect.c3nohp pass server sees c3nohp as 'AmneziaWG 3.x without header protection'
+  PASS server sees c2 as 'AmneziaWG 2.x'
+@@R t1.detect.c2 pass server sees c2 as 'AmneziaWG 2.x'
+  PASS server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+@@R t1.detect.c2nos pass server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+  PASS server sees c1 as 'AmneziaWG 1.x'
+@@R t1.detect.c1 pass server sees c1 as 'AmneziaWG 1.x'
+  PASS server sees wg as 'WireGuard'
+@@R t1.detect.wg pass server sees wg as 'WireGuard'
+  PASS every client got answers in its own format
+@@R t1.own_format pass every client got answers in its own format
+2. No loss with ambiguous transport headers
+  KNOWN c3: 42.6667% loss in the upstream client (RandomTrailers + wide H1/H2)
+@@R t2.loss.c3 known c3: 42.6667% loss in the upstream client (RandomTrailers + wide H1/H2)
+  KNOWN c3nohp: 35.6667% loss in the upstream client (RandomTrailers + wide H1/H2)
+@@R t2.loss.c3nohp known c3nohp: 35.6667% loss in the upstream client (RandomTrailers + wide H1/H2)
+  PASS c2: 300 pings, 0% loss
+@@R t2.loss.c2 pass c2: 300 pings, 0% loss
+  PASS c2nos: 300 pings, 0% loss
+@@R t2.loss.c2nos pass c2nos: 300 pings, 0% loss
+  PASS c1: 300 pings, 0% loss
+@@R t2.loss.c1 pass c1: 300 pings, 0% loss
+  PASS wg: 300 pings, 0% loss
+@@R t2.loss.wg pass wg: 300 pings, 0% loss
+3. Server-initiated handshakes to unknown peers (compat=2)
+  PASS server reaches c3
+@@R t3.reach.c3 pass server reaches c3
+  PASS server reaches c3nohp
+@@R t3.reach.c3nohp pass server reaches c3nohp
+  PASS server reaches c2
+@@R t3.reach.c2 pass server reaches c2
+  PASS server reaches c2nos
+@@R t3.reach.c2nos pass server reaches c2nos
+  PASS server reaches c1
+@@R t3.reach.c1 pass server reaches c1
+  PASS server reaches wg
+@@R t3.reach.wg pass server reaches wg
+  PASS server sees c3 as 'full protocol'
+@@R t3.detect.c3 pass server sees c3 as 'full protocol'
+  PASS server sees c3nohp as 'AmneziaWG 3.x without header protection'
+@@R t3.detect.c3nohp pass server sees c3nohp as 'AmneziaWG 3.x without header protection'
+  PASS server sees c2 as 'AmneziaWG 2.x'
+@@R t3.detect.c2 pass server sees c2 as 'AmneziaWG 2.x'
+  PASS server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+@@R t3.detect.c2nos pass server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+  PASS server sees c1 as 'AmneziaWG 1.x'
+@@R t3.detect.c1 pass server sees c1 as 'AmneziaWG 1.x'
+  PASS server sees wg as 'WireGuard'
+@@R t3.detect.wg pass server sees wg as 'WireGuard'
+  PASS every client got answers in its own format
+@@R t3.own_format pass every client got answers in its own format
+4. compat=0 is upstream behaviour
+  PASS c3: connects
+@@R t4.c3 pass c3: connects
+  PASS c3nohp: rejected
+@@R t4.c3nohp pass c3nohp: rejected
+  PASS c2: rejected
+@@R t4.c2 pass c2: rejected
+  PASS c2nos: rejected
+@@R t4.c2nos pass c2nos: rejected
+  PASS c1: rejected
+@@R t4.c1 pass c1: rejected
+  PASS wg: rejected
+@@R t4.wg pass wg: rejected
+5. No mutual downgrade between two hosts running the fallback
+  PASS client reaches the restarted server
+@@R t5.reach pass client reaches the restarted server
+  PASS both sides use the full protocol
+@@R t5.full pass both sides use the full protocol
+ALL PASSED
+@@ END strict rc=0
+@@ BEGIN own
+@@C c3 AmneziaWG 3.x|header protection, random trailers, content padding, S1-S4, H ranges
+@@C c3nohp AmneziaWG 3.x, no HeaderProtectionKey|random trailers, content padding, S1-S4, H ranges
+@@C c2 AmneziaWG 2.x|S1-S4, H ranges
+@@C c2nos AmneziaWG 2.x, no S3/S4|S1/S2, H ranges
+@@C c1 AmneziaWG 1.x|S1/S2, fixed H (range low bounds)
+@@C wg WireGuard|in-tree wireguard.ko
+1. Client-initiated handshakes
+  PASS c3 reaches the server
+@@R t1.connect.c3 pass c3 reaches the server
+  PASS c3nohp reaches the server
+@@R t1.connect.c3nohp pass c3nohp reaches the server
+  PASS c2 reaches the server
+@@R t1.connect.c2 pass c2 reaches the server
+  PASS c2nos reaches the server
+@@R t1.connect.c2nos pass c2nos reaches the server
+  PASS c1 reaches the server
+@@R t1.connect.c1 pass c1 reaches the server
+  PASS wg reaches the server
+@@R t1.connect.wg pass wg reaches the server
+  PASS server sees c3 as 'full protocol'
+@@R t1.detect.c3 pass server sees c3 as 'full protocol'
+  PASS server sees c3nohp as 'AmneziaWG 3.x without header protection'
+@@R t1.detect.c3nohp pass server sees c3nohp as 'AmneziaWG 3.x without header protection'
+  PASS server sees c2 as 'AmneziaWG 2.x'
+@@R t1.detect.c2 pass server sees c2 as 'AmneziaWG 2.x'
+  PASS server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+@@R t1.detect.c2nos pass server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+  PASS server sees c1 as 'AmneziaWG 1.x'
+@@R t1.detect.c1 pass server sees c1 as 'AmneziaWG 1.x'
+  PASS server sees wg as 'WireGuard'
+@@R t1.detect.wg pass server sees wg as 'WireGuard'
+  PASS every client got answers in its own format
+@@R t1.own_format pass every client got answers in its own format
+2. No loss with ambiguous transport headers
+  PASS c3: 300 pings, 0% loss
+@@R t2.loss.c3 pass c3: 300 pings, 0% loss
+  PASS c3nohp: 300 pings, 0% loss
+@@R t2.loss.c3nohp pass c3nohp: 300 pings, 0% loss
+  PASS c2: 300 pings, 0% loss
+@@R t2.loss.c2 pass c2: 300 pings, 0% loss
+  PASS c2nos: 300 pings, 0% loss
+@@R t2.loss.c2nos pass c2nos: 300 pings, 0% loss
+  PASS c1: 300 pings, 0% loss
+@@R t2.loss.c1 pass c1: 300 pings, 0% loss
+  PASS wg: 300 pings, 0% loss
+@@R t2.loss.wg pass wg: 300 pings, 0% loss
+3. Server-initiated handshakes to unknown peers (compat=2)
+  PASS server reaches c3
+@@R t3.reach.c3 pass server reaches c3
+  PASS server reaches c3nohp
+@@R t3.reach.c3nohp pass server reaches c3nohp
+  PASS server reaches c2
+@@R t3.reach.c2 pass server reaches c2
+  PASS server reaches c2nos
+@@R t3.reach.c2nos pass server reaches c2nos
+  PASS server reaches c1
+@@R t3.reach.c1 pass server reaches c1
+  PASS server reaches wg
+@@R t3.reach.wg pass server reaches wg
+  PASS server sees c3 as 'full protocol'
+@@R t3.detect.c3 pass server sees c3 as 'full protocol'
+  PASS server sees c3nohp as 'AmneziaWG 3.x without header protection'
+@@R t3.detect.c3nohp pass server sees c3nohp as 'AmneziaWG 3.x without header protection'
+  PASS server sees c2 as 'AmneziaWG 2.x'
+@@R t3.detect.c2 pass server sees c2 as 'AmneziaWG 2.x'
+  PASS server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+@@R t3.detect.c2nos pass server sees c2nos as 'AmneziaWG 2.x without S3/S4'
+  PASS server sees c1 as 'AmneziaWG 1.x'
+@@R t3.detect.c1 pass server sees c1 as 'AmneziaWG 1.x'
+  PASS server sees wg as 'WireGuard'
+@@R t3.detect.wg pass server sees wg as 'WireGuard'
+  PASS every client got answers in its own format
+@@R t3.own_format pass every client got answers in its own format
+4. compat=0 is upstream behaviour
+  PASS c3: connects
+@@R t4.c3 pass c3: connects
+  PASS c3nohp: rejected
+@@R t4.c3nohp pass c3nohp: rejected
+  PASS c2: rejected
+@@R t4.c2 pass c2: rejected
+  PASS c2nos: rejected
+@@R t4.c2nos pass c2nos: rejected
+  PASS c1: rejected
+@@R t4.c1 pass c1: rejected
+  PASS wg: rejected
+@@R t4.wg pass wg: rejected
+5. No mutual downgrade between two hosts running the fallback
+  PASS client reaches the restarted server
+@@R t5.reach pass client reaches the restarted server
+  PASS both sides use the full protocol
+@@R t5.full pass both sides use the full protocol
+ALL PASSED
+@@ END own rc=0
+@@ BEGIN dmesg
+[    0.004393] On node 0, zone DMA: 97 pages in unavailable ranges
+[    0.006412] On node 0, zone DMA32: 32 pages in unavailable ranges
+[    0.006432] setup_percpu: NR_CPUS:8192 nr_cpumask_bits:2 nr_cpu_ids:2 nr_node_ids:1
+[    0.006588] percpu: Embedded 85 pages/cpu s225280 r8192 d114688 u1048576
+[    0.006592] pcpu-alloc: s225280 r8192 d114688 u1048576 alloc=1*2097152
+[    0.006594] pcpu-alloc: [0] 0 1 
+[    0.006666] kvm-guest: PV spinlocks enabled
+[    0.006668] PV qspinlock hash table entries: 256 (order: 0, 4096 bytes, linear)
+[    0.006671] Kernel command line: console=ttyS0 panic=-1 quiet loglevel=1
+[    0.006733] random: crng init done
+[    0.006734] printk: log buffer data + meta data: 262144 + 1114112 = 1376256 bytes
+[    0.006870] Dentry cache hash table entries: 262144 (order: 9, 2097152 bytes, linear)
+[    0.006996] Inode-cache hash table entries: 131072 (order: 8, 1048576 bytes, linear)
+[    0.007071] Fallback order for Node 0: 0 
+[    0.007074] Built 1 zonelists, mobility grouping on.  Total pages: 524158
+[    0.007075] Policy zone: DMA32
+[    0.007082] mem auto-init: stack:all(zero), heap alloc:on, heap free:off
+[    0.009044] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=2, Nodes=1
+[    0.022108] ftrace: allocating 64047 entries in 252 pages
+[    0.022111] ftrace: allocated 252 pages with 6 groups
+[    0.022894] Dynamic Preempt: lazy
+[    0.023063] rcu: Preemptible hierarchical RCU implementation.
+[    0.023065] rcu: 	RCU restricting CPUs from NR_CPUS=8192 to nr_cpu_ids=2.
+[    0.023067] 	Trampoline variant of Tasks RCU enabled.
+[    0.023067] 	Rude variant of Tasks RCU enabled.
+[    0.023067] 	Tracing variant of Tasks RCU enabled.
+[    0.023068] rcu: RCU calculated value of scheduler-enlistment delay is 100 jiffies.
+[    0.023069] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=2
+[    0.023078] RCU Tasks: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.023079] RCU Tasks Rude: Setting shift to 1 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=2.
+[    0.025182] NR_IRQS: 524544, nr_irqs: 440, preallocated irqs: 16
+[    0.025438] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.025452] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 1911260446275000 ns
+[    0.046867] Console: colour VGA+ 80x25
+[    0.046954] printk: console [ttyS0] enabled
+[    0.046992] ACPI: Core revision 20251212
+[    0.047218] clocksource: hpet: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604467 ns
+[    0.047416] APIC: Switch to symmetric I/O mode setup
+[    0.047983] x2apic enabled
+[    0.048647] APIC: Switched APIC routing to: physical x2apic
+[    0.048653] kvm-guest: APIC: send_IPI_mask() replaced with kvm_send_ipi_mask()
+[    0.048660] kvm-guest: APIC: send_IPI_mask_allbutself() replaced with kvm_send_ipi_mask_allbutself()
+[    0.048662] kvm-guest: setup PV IPIs
+[    0.051351] ..TIMER: vector=0x30 apic1=0 pin1=2 apic2=-1 pin2=-1
+[    0.051405] clocksource: tsc-early: mask: 0xffffffffffffffff max_cycles: 0x256bead120a, max_idle_ns: 440795214554 ns
+[    0.051413] Calibrating delay loop (skipped) preset value.. 5192.24 BogoMIPS (lpj=2596120)
+[    0.051910] x86/cpu: User Mode Instruction Prevention (UMIP) activated
+[    0.052195] Last level iTLB entries: 4KB 512, 2MB 255, 4MB 127
+[    0.052196] Last level dTLB entries: 4KB 512, 2MB 255, 4MB 127, 1GB 0
+[    0.052211] mitigations: Enabled attack vectors: user_kernel, user_user, guest_host, guest_guest, SMT mitigations: auto
+[    0.052214] Speculative Store Bypass: Vulnerable
+[    0.052216] Speculative Return Stack Overflow: IBPB-extending microcode not applied!
+[    0.052217] Speculative Return Stack Overflow: WARNING: See https://kernel.org/doc/html/latest/admin-guide/hw-vuln/srso.html for mitigation options.
+[    0.052218] Spectre V2 : Mitigation: Retpolines
+[    0.052219] Speculative Return Stack Overflow: Vulnerable: Safe RET, no microcode
+[    0.052219] Spectre V1 : Mitigation: usercopy/swapgs barriers and __user pointer sanitization
+[    0.052220] Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT
+[    0.052222] active return thunk: srso_return_thunk
+[    0.052324] x86/fpu: Supporting XSAVE feature 0x001: 'x87 floating point registers'
+[    0.052325] x86/fpu: Supporting XSAVE feature 0x002: 'SSE registers'
+[    0.052326] x86/fpu: Supporting XSAVE feature 0x004: 'AVX registers'
+[    0.052326] x86/fpu: Supporting XSAVE feature 0x020: 'AVX-512 opmask'
+[    0.052327] x86/fpu: Supporting XSAVE feature 0x040: 'AVX-512 Hi256'
+[    0.052327] x86/fpu: Supporting XSAVE feature 0x080: 'AVX-512 ZMM_Hi256'
+[    0.052328] x86/fpu: xstate_offset[2]:  576, xstate_sizes[2]:  256
+[    0.052329] x86/fpu: xstate_offset[5]:  832, xstate_sizes[5]:   64
+[    0.052329] x86/fpu: xstate_offset[6]:  896, xstate_sizes[6]:  512
+[    0.052330] x86/fpu: xstate_offset[7]: 1408, xstate_sizes[7]: 1024
+[    0.052330] x86/fpu: Enabled xstate features 0xe7, context size is 2432 bytes, using 'compacted' format.
+[    0.084551] Freeing SMP alternatives memory: 56K
+[    0.084562] pid_max: default: 32768 minimum: 301
+[    0.084758] landlock: Up and running.
+[    0.084760] Yama: becoming mindful.
+[    0.084931] AppArmor: AppArmor initialized
+[    0.084933] AppArmor: AppArmor secmark mediation reserved: ready to be enabled
+[    0.085212] LSM support for eBPF active
+[    0.085313] Mount-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.085318] Mountpoint-cache hash table entries: 4096 (order: 3, 32768 bytes, linear)
+[    0.085451] VFS: Finished mounting rootfs on nullfs
+[    0.086114] smpboot: CPU0: AMD EPYC 9V45 96-Core Processor (family: 0x1a, model: 0x2, stepping: 0x1)
+[    0.086367] Performance Events: PMU not available due to virtualization, using software events only.
+[    0.086409] signal: max sigframe size: 3376
+[    0.086409] rcu: Hierarchical SRCU implementation.
+[    0.086409] rcu: 	Max phase no-delay instances is 400.
+[    0.086409] Timer migration: 1 hierarchy levels; 8 children per group; 1 crossnode level
+[    0.095211] NMI watchdog: Perf NMI watchdog permanently disabled
+[    0.095272] smp: Bringing up secondary CPUs ...
+[    0.095511] smpboot: x86: Booting SMP configuration:
+[    0.095513] .... node  #0, CPUs:      #1
+[    0.097432] smp: Brought up 1 node, 2 CPUs
+[    0.097437] smpboot: Total of 2 processors activated (10384.48 BogoMIPS)
+[    0.098002] Memory: 1584056K/2096632K available (23281K kernel code, 4946K rwdata, 16652K rodata, 5444K init, 5712K bss, 505716K reserved, 0K cma-reserved)
+[    0.098415] devtmpfs: initialized
+[    0.098495] x86/mm: Memory block size: 128MB
+[    0.099106] posixtimers hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.099106] futex hash table entries: 512 (32768 bytes on 1 NUMA nodes, total 32 KiB, linear).
+[    0.099763] PM: RTC time: 13:46:32, date: 2026-12-07
+[    0.100257] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    0.100455] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA pool for atomic allocations
+[    0.100468] DMA: preallocated 256 KiB GFP_KERNEL|GFP_DMA32 pool for atomic allocations
+[    0.100485] audit: initializing netlink subsys (disabled)
+[    0.100501] audit: type=2000 audit(1796651192.444:1): state=initialized audit_enabled=0 res=1
+[    0.100678] thermal_sys: Registered thermal governor 'fair_share'
+[    0.100681] thermal_sys: Registered thermal governor 'bang_bang'
+[    0.100683] thermal_sys: Registered thermal governor 'step_wise'
+[    0.100684] thermal_sys: Registered thermal governor 'user_space'
+[    0.100686] thermal_sys: Registered thermal governor 'power_allocator'
+[    0.100702] cpuidle: using governor ladder
+[    0.100702] cpuidle: using governor menu
+[    0.101568] acpiphp: ACPI Hot Plug PCI Controller Driver version: 0.5
+[    0.101945] PCI: Using configuration type 1 for base access
+[    0.101947] PCI: Using configuration type 1 for extended access
+[    0.102475] kprobes: kprobe jump-optimization is enabled. All kprobes are optimized if possible.
+[    0.105482] HugeTLB: registered 1.00 GiB page size, pre-allocated 0 pages
+[    0.105484] HugeTLB: 16380 KiB vmemmap can be freed for a 1.00 GiB page
+[    0.105486] HugeTLB: registered 2.00 MiB page size, pre-allocated 0 pages
+[    0.105487] HugeTLB: 28 KiB vmemmap can be freed for a 2.00 MiB page
+[    0.111124] ACPI: Added _OSI(Module Device)
+[    0.111126] ACPI: Added _OSI(Processor Device)
+[    0.111127] ACPI: Added _OSI(Processor Aggregator Device)
+[    0.115744] ACPI: 1 ACPI AML tables successfully acquired and loaded
+[    0.123430] ACPI: \_SB_: platform _OSC: OS support mask [006e7eff]
+[    0.123730] ACPI: Interpreter enabled
+[    0.123749] ACPI: PM: (supports S0 S3 S4 S5)
+[    0.123751] ACPI: Using IOAPIC for interrupt routing
+[    0.123992] PCI: Using host bridge windows from ACPI; if necessary, use "pci=nocrs" and report a bug
+[    0.123994] PCI: Using E820 reservations for host bridge windows
+[    0.124165] ACPI: Enabled 2 GPEs in block 00 to 0F
+[    0.128818] ACPI: PCI Root Bridge [PCI0] (domain 0000 [bus 00-ff])
+[    0.129479] acpiphp: Slot [3] registered
+[    0.129507] acpiphp: Slot [4] registered
+[    0.129535] acpiphp: Slot [5] registered
+[    0.129563] acpiphp: Slot [6] registered
+[    0.129590] acpiphp: Slot [7] registered
+[    0.129629] acpiphp: Slot [8] registered
+[    0.129656] acpiphp: Slot [9] registered
+[    0.129684] acpiphp: Slot [10] registered
+[    0.129711] acpiphp: Slot [11] registered
+[    0.129739] acpiphp: Slot [12] registered
+[    0.129768] acpiphp: Slot [13] registered
+[    0.129796] acpiphp: Slot [14] registered
+[    0.129823] acpiphp: Slot [15] registered
+[    0.129851] acpiphp: Slot [16] registered
+[    0.129878] acpiphp: Slot [17] registered
+[    0.129906] acpiphp: Slot [18] registered
+[    0.129933] acpiphp: Slot [19] registered
+[    0.129961] acpiphp: Slot [20] registered
+[    0.129988] acpiphp: Slot [21] registered
+[    0.130016] acpiphp: Slot [22] registered
+[    0.130043] acpiphp: Slot [23] registered
+[    0.130070] acpiphp: Slot [24] registered
+[    0.130098] acpiphp: Slot [25] registered
+[    0.130125] acpiphp: Slot [26] registered
+[    0.130153] acpiphp: Slot [27] registered
+[    0.130181] acpiphp: Slot [28] registered
+[    0.130209] acpiphp: Slot [29] registered
+[    0.130236] acpiphp: Slot [30] registered
+[    0.130264] acpiphp: Slot [31] registered
+[    0.130284] PCI host bridge to bus 0000:00
+[    0.130288] pci_bus 0000:00: root bus resource [io  0x0000-0x0cf7 window]
+[    0.130291] pci_bus 0000:00: root bus resource [io  0x0d00-0xffff window]
+[    0.130293] pci_bus 0000:00: root bus resource [mem 0x000a0000-0x000bffff window]
+[    0.130295] pci_bus 0000:00: root bus resource [mem 0x80000000-0xfebfffff window]
+[    0.130296] pci_bus 0000:00: root bus resource [mem 0x100000000-0x17fffffff window]
+[    0.130298] pci_bus 0000:00: root bus resource [bus 00-ff]
+[    0.130653] pci 0000:00:00.0: [8086:1237] type 00 class 0x060000 conventional PCI endpoint
+[    0.131660] pci 0000:00:01.0: [8086:7000] type 00 class 0x060100 conventional PCI endpoint
+[    0.132674] pci 0000:00:01.1: [8086:7010] type 00 class 0x010180 conventional PCI endpoint
+[    0.133503] pci 0000:00:01.1: BAR 4 [io  0xc040-0xc04f]
+[    0.133583] pci 0000:00:01.1: BAR 0 [io  0x01f0-0x01f7]: legacy IDE quirk
+[    0.133585] pci 0000:00:01.1: BAR 1 [io  0x03f6]: legacy IDE quirk
+[    0.133586] pci 0000:00:01.1: BAR 2 [io  0x0170-0x0177]: legacy IDE quirk
+[    0.133587] pci 0000:00:01.1: BAR 3 [io  0x0376]: legacy IDE quirk
+[    0.133917] pci 0000:00:01.3: [8086:7113] type 00 class 0x068000 conventional PCI endpoint
+[    0.134658] pci 0000:00:01.3: quirk: [io  0x0600-0x063f] claimed by PIIX4 ACPI
+[    0.134676] pci 0000:00:01.3: quirk: [io  0x0700-0x070f] claimed by PIIX4 SMB
+[    0.135104] pci 0000:00:02.0: [1234:1111] type 00 class 0x030000 conventional PCI endpoint
+[    0.136175] pci 0000:00:02.0: BAR 0 [mem 0xfd000000-0xfdffffff pref]
+[    0.136210] pci 0000:00:02.0: BAR 2 [mem 0xfebb0000-0xfebb0fff]
+[    0.136273] pci 0000:00:02.0: ROM [mem 0xfeba0000-0xfebaffff pref]
+[    0.136368] pci 0000:00:02.0: Video device with shadowed ROM at [mem 0x000c0000-0x000dffff]
+[    0.136717] pci 0000:00:03.0: [8086:100e] type 00 class 0x020000 conventional PCI endpoint
+[    0.137826] pci 0000:00:03.0: BAR 0 [mem 0xfeb80000-0xfeb9ffff]
+[    0.137844] pci 0000:00:03.0: BAR 1 [io  0xc000-0xc03f]
+[    0.137938] pci 0000:00:03.0: ROM [mem 0xfeb00000-0xfeb7ffff pref]
+[    0.181863] ACPI: PCI: Interrupt link LNKA configured for IRQ 10
+[    0.182048] ACPI: PCI: Interrupt link LNKB configured for IRQ 10
+[    0.182211] ACPI: PCI: Interrupt link LNKC configured for IRQ 11
+[    0.182372] ACPI: PCI: Interrupt link LNKD configured for IRQ 11
+[    0.182457] ACPI: PCI: Interrupt link LNKS configured for IRQ 9
+[    0.182954] iommu: Default domain type: Translated
+[    0.182954] iommu: DMA domain TLB invalidation policy: lazy mode
+[    0.182954] SCSI subsystem initialized
+[    0.183438] libata version 3.00 loaded.
+[    0.183459] ACPI: bus type USB registered
+[    0.183497] usbcore: registered new interface driver usbfs
+[    0.183511] usbcore: registered new interface driver hub
+[    0.183518] usbcore: registered new device driver usb
+[    0.183551] pps_core: LinuxPPS API ver. 1 registered
+[    0.183552] pps_core: Software ver. 5.3.6 - Copyright 2005-2007 Rodolfo Giometti <giometti@linux.it>
+[    0.183558] PTP clock support registered
+[    0.183581] EDAC MC: Ver: 3.0.0
+[    0.184458] NetLabel: Initializing
+[    0.184459] NetLabel:  domain hash size = 128
+[    0.184460] NetLabel:  protocols = UNLABELED CIPSOv4 CALIPSO
+[    0.184485] NetLabel:  unlabeled traffic allowed by default
+[    0.184514] mctp: management component transport protocol core
+[    0.184514] NET: Registered PF_MCTP protocol family
+[    0.184514] PCI: Using ACPI for IRQ routing
+[    0.184514] PCI: pci_cache_line_size set to 64 bytes
+[    0.184671] e820: register RAM buffer resource [mem 0x0009fc00-0x0009ffff]
+[    0.184673] e820: register RAM buffer resource [mem 0x7ffe0000-0x7fffffff]
+[    0.184703] pci 0000:00:02.0: vgaarb: setting as boot VGA device
+[    0.184703] pci 0000:00:02.0: vgaarb: bridge control possible
+[    0.184703] pci 0000:00:02.0: vgaarb: VGA device added: decodes=io+mem,owns=io+mem,locks=none
+[    0.184703] vgaarb: loaded
+[    0.184703] hpet0: at MMIO 0xfed00000, IRQs 2, 8, 0
+[    0.184703] hpet0: 3 comparators, 64-bit 100.000000 MHz counter
+[    0.187936] clocksource: Switched to clocksource kvm-clock
+[    0.188183] VFS: Disk quotas dquot_6.6.0
+[    0.188194] VFS: Dquot-cache hash table entries: 512 (order 0, 4096 bytes)
+[    0.188429] AppArmor: AppArmor Filesystem Enabled
+[    0.188448] pnp: PnP ACPI init
+[    0.188577] pnp 00:02: [dma 2]
+[    0.189035] pnp: PnP ACPI: found 5 devices
+[    0.196733] clocksource: acpi_pm: mask: 0xffffff max_cycles: 0xffffff, max_idle_ns: 2085701024 ns
+[    0.196818] NET: Registered PF_INET protocol family
+[    0.197001] IP idents hash table entries: 32768 (order: 6, 262144 bytes, linear)
+[    0.212900] tcp_listen_portaddr_hash hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[    0.212912] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[    0.212925] TCP established hash table entries: 16384 (order: 5, 131072 bytes, linear)
+[    0.212953] TCP bind hash table entries: 16384 (order: 7, 524288 bytes, linear)
+[    0.212994] TCP: Hash tables configured (established 16384 bind 16384)
+[    0.213038] MPTCP token hash table entries: 2048 (order: 4, 49152 bytes, linear)
+[    0.213052] UDP hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.213059] UDP-Lite hash table entries: 1024 (order: 4, 65536 bytes, linear)
+[    0.213104] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[    0.213112] NET: Registered PF_XDP protocol family
+[    0.213127] pci_bus 0000:00: resource 4 [io  0x0000-0x0cf7 window]
+[    0.213131] pci_bus 0000:00: resource 5 [io  0x0d00-0xffff window]
+[    0.213132] pci_bus 0000:00: resource 6 [mem 0x000a0000-0x000bffff window]
+[    0.213134] pci_bus 0000:00: resource 7 [mem 0x80000000-0xfebfffff window]
+[    0.213135] pci_bus 0000:00: resource 8 [mem 0x100000000-0x17fffffff window]
+[    0.213223] pci 0000:00:01.0: PIIX3: Enabling Passive Release
+[    0.213246] pci 0000:00:00.0: Limiting direct PCI/PCI transfers
+[    0.213375] PCI: CLS 0 bytes, default 64
+[    0.213525] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x256bead120a, max_idle_ns: 440795214554 ns
+[    0.213535] Trying to unpack rootfs image as initramfs...
+[    0.214115] Initialise system trusted keyrings
+[    0.214134] Key type blacklist registered
+[    0.216019] workingset: timestamp_bits=36 max_order=19 bucket_order=0
+[    0.216392] squashfs: version 4.0 (2009/01/31) Phillip Lougher
+[    0.218024] fuse: init (API version 7.45)
+[    0.218274] integrity: Platform Keyring initialized
+[    0.218278] integrity: Machine keyring initialized
+[    0.227456] Key type asymmetric registered
+[    0.227458] Asymmetric key parser 'x509' registered
+[    0.227476] Block layer SCSI generic (bsg) driver version 0.4 loaded (major 242)
+[    0.227526] io scheduler mq-deadline registered
+[    0.229002] ledtrig-cpu: registered to indicate activity on CPUs
+[    0.229220] input: Power Button as /devices/platform/LNXPWRBN:00/input/input0
+[    0.229323] ACPI: button: Power Button [PWRF]
+[    0.230278] Serial: 8250/16550 driver, 32 ports, IRQ sharing enabled
+[    0.257106] 00:04: ttyS0 at I/O 0x3f8 (irq = 4, base_baud = 115200) is a 16550A
+[    0.260116] Linux agpgart interface v0.103
+[    0.262687] loop: module loaded
+[    0.262859] Freeing initrd memory: 5460K
+[    0.264079] scsi host0: ata_piix
+[    0.264220] scsi host1: ata_piix
+[    0.264263] ata1: PATA max MWDMA2 cmd 0x1f0 ctl 0x3f6 bmdma 0xc040 irq 14 lpm-pol 0
+[    0.264265] ata2: PATA max MWDMA2 cmd 0x170 ctl 0x376 bmdma 0xc048 irq 15 lpm-pol 0
+[    0.264323] ACPI: bus type drm_connector registered
+[    0.264584] tun: Universal TUN/TAP device driver, 1.6
+[    0.264652] PPP generic driver version 2.4.2
+[    0.264851] i8042: PNP: PS/2 Controller [PNP0303:KBD,PNP0f13:MOU] at 0x60,0x64 irq 1,12
+[    0.266320] serio: i8042 KBD port at 0x60,0x64 irq 1
+[    0.266327] serio: i8042 AUX port at 0x60,0x64 irq 12
+[    0.266472] mousedev: PS/2 mouse device common for all mice
+[    0.267044] input: AT Translated Set 2 keyboard as /devices/platform/i8042/serio0/input/input1
+[    0.267176] rtc_cmos PNP0B00:00: RTC can wake from S4
+[    0.268426] rtc_cmos PNP0B00:00: registered as rtc0
+[    0.268595] rtc_cmos PNP0B00:00: setting system clock to 2026-12-07T13:46:32 UTC (1796651192)
+[    0.268704] rtc_cmos PNP0B00:00: alarms up to one day, y3k, 242 bytes nvram, hpet irqs
+[    0.268715] i2c_dev: i2c /dev entries driver
+[    0.268741] device-mapper: core: CONFIG_IMA_DISABLE_HTABLE is disabled. Duplicate IMA measurements will not be recorded in the IMA log.
+[    0.268757] device-mapper: uevent: version 1.0.3
+[    0.268804] device-mapper: ioctl: 4.50.0-ioctl (2025-04-28) initialised: dm-devel@lists.linux.dev
+[    0.268807] amd_pstate: The CPPC feature is supported but currently disabled by the BIOS.
+[    0.268807] Please enable it if your BIOS has the CPPC option.
+[    0.268808] amd_pstate: the _CPC object is not present in SBIOS or ACPI disabled
+[    0.268877] drop_monitor: Initializing network drop monitor service
+[    0.269033] NET: Registered PF_INET6 protocol family
+[    0.269302] Segment Routing with IPv6
+[    0.269311] In-situ OAM (IOAM) with IPv6
+[    0.269334] NET: Registered PF_PACKET protocol family
+[    0.269383] Key type dns_resolver registered
+[    0.269762] IPI shorthand broadcast: enabled
+[    0.272796] sched_clock: Marking stable (248018940, 23957817)->(275882490, -3905733)
+[    0.273051] registered taskstats version 1
+[    0.273403] Loading compiled-in X.509 certificates
+[    0.273771] Loaded X.509 cert 'Build time autogenerated kernel key: 92e0121bd5be41a1f2b1e3f176a1aef31a45f10d'
+[    0.274201] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing 2025 Kmod: d541cef61dc7e793b7eb7e899970a2eef0b5dc8c'
+[    0.274466] Loaded X.509 cert 'Canonical Ltd. Live Patch Signing: 14df34d1a87cf37625abec039ef2bf521249b969'
+[    0.274729] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing 2025 Kmod: 4627603d2357a2a3f81006370894c221175893e9'
+[    0.275022] Loaded X.509 cert 'Canonical Ltd. Kernel Module Signing: 88f752e560a1e0737e31163a466ad7b70a850c19'
+[    0.275023] blacklist: Loading compiled-in revocation X.509 certificates
+[    0.275034] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing: 61482aa2830d0ab2ad5af10b7250da9033ddcef0'
+[    0.275047] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2017): 242ade75ac4a15e50d50c84b0d45ff3eae707a03'
+[    0.275056] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (ESM 2018): 365188c1d374d6b07c3c8f240f8ef722433d6a8b'
+[    0.275070] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2019): c0746fd6c5da3ae827864651ad66ae47fe24b3e8'
+[    0.275080] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v1): a8d54bbb3825cfb94fa13c9f8a594a195c107b8d'
+[    0.275089] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v2): 4cf046892d6fd3c9a5b03f98d845f90851dc6a8c'
+[    0.275101] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (2021 v3): 100437bb6de6e469b581e61cd66bce3ef4ed53af'
+[    0.275111] Loaded X.509 cert 'Canonical Ltd. Secure Boot Signing (Ubuntu Core 2019): c1d57b8f6b743f23ee41f4f7ee292f06eecadfb9'
+[    0.282947] Demotion targets for Node 0: null
+[    0.283099] Key type .fscrypt registered
+[    0.283101] Key type fscrypt-provisioning registered
+[    0.283197] Key type big_key registered
+[    0.283716] Key type encrypted registered
+[    0.283719] AppArmor: AppArmor sha256 policy hashing enabled
+[    0.283722] ima: No TPM chip found, activating TPM-bypass!
+[    0.283724] Loading compiled-in module X.509 certificates
+[    0.284042] Loaded X.509 cert 'Build time autogenerated kernel key: 92e0121bd5be41a1f2b1e3f176a1aef31a45f10d'
+[    0.284044] ima: Allocated hash algorithm: sha256
+[    0.284055] ima: No architecture policies found
+[    0.284072] evm: Initialising EVM extended attributes:
+[    0.284073] evm: security.selinux
+[    0.284074] evm: security.SMACK64
+[    0.284075] evm: security.SMACK64EXEC
+[    0.284076] evm: security.SMACK64TRANSMUTE
+[    0.284077] evm: security.SMACK64MMAP
+[    0.284077] evm: security.apparmor
+[    0.284078] evm: security.ima
+[    0.284079] evm: security.capability
+[    0.284080] evm: HMAC attrs: 0x1
+[    0.284377] PM:   Magic number: 6:178:786
+[    0.284605] RAS: Correctable Errors collector initialized.
+[    0.284894] clk: Disabling unused clocks
+[    0.284896] PM: genpd: Disabling unused power domains
+[    0.418355] ata2: found unknown device (class 0)
+[    0.419423] ata2.00: ATAPI: QEMU DVD-ROM, 2.5+, max UDMA/100
+[    0.421131] scsi 1:0:0:0: CD-ROM            QEMU     QEMU DVD-ROM     2.5+ PQ: 0 ANSI: 5
+[    0.436887] sr 1:0:0:0: [sr0] scsi3-mmc drive: 4x/4x cd/rw xa/form2 tray
+[    0.449511] cdrom: Uniform CD-ROM driver Revision: 3.20
+[    0.455859] sr 1:0:0:0: Attached scsi CD-ROM sr0
+[    0.456330] sr 1:0:0:0: Attached scsi generic sg0 type 5
+[    0.457531] Freeing unused decrypted memory: 2028K
+[    0.458177] Freeing unused kernel image (initmem) memory: 5444K
+[    0.458188] Write protecting the kernel read-only data: 43008k
+[    0.458793] Freeing unused kernel image (text/rodata gap) memory: 1292K
+[    0.459135] Freeing unused kernel image (rodata/data gap) memory: 1780K
+[    0.527566] x86/mm: Checked W+X mappings: passed, no W+X pages found.
+[    0.527573] Run /init as init process
+[    0.527574]   with arguments:
+[    0.527576]     /init
+[    0.527577]   with environment:
+[    0.527578]     HOME=/
+[    0.527579]     TERM=linux
+[    0.541221] wireguard: WireGuard 1.0.0 loaded. See www.wireguard.com for information.
+[    0.541223] wireguard: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[    0.543955] amneziawg: module verification failed: signature and/or required key missing - tainting kernel
+[    0.545679] amneziawg: AmneziaWG 1.0.0 loaded. See amnezia.org for information.
+[    0.545681] amneziawg: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[    0.545681] amneziawg: Copyright (C) 2024-2025 AmneziaVPN <admin@amnezia.org>. All Rights Reserved.
+[    0.548252] awgup: AmneziaWG 1.0.0 loaded. See amnezia.org for information.
+[    0.548254] awgup: Copyright (C) 2015-2019 Jason A. Donenfeld <Jason@zx2c4.com>. All Rights Reserved.
+[    0.548255] awgup: Copyright (C) 2024-2025 AmneziaVPN <admin@amnezia.org>. All Rights Reserved.
+[    0.754793] amneziawg: awgs: peer 2 (192.168.3.2:51820) speaks AmneziaWG 3.x without header protection
+[    0.755522] amneziawg: awgs: peer 5 (192.168.6.2:51820) speaks AmneziaWG 1.x
+[    0.756379] amneziawg: awgs: peer 6 (192.168.7.2:51820) speaks WireGuard
+[    0.757750] amneziawg: awgs: peer 4 (192.168.5.2:51820) speaks AmneziaWG 2.x
+[    0.758102] amneziawg: awgs: peer 4 (192.168.5.2:51820) speaks AmneziaWG 2.x without S3/S4
+[    5.954247] amneziawg: awgs: peer 3 (192.168.4.2:51820) speaks AmneziaWG 2.x
+[   28.178268] amneziawg: awgs: peer 9 (192.168.3.2:51820) speaks AmneziaWG 3.x without header protection
+[   31.098662] amneziawg: awgs: peer 10 (192.168.4.2:51820) speaks AmneziaWG 2.x
+[   31.106337] amneziawg: awgs: peer 11 (192.168.5.2:51820) speaks AmneziaWG 2.x
+[   36.298403] amneziawg: awgs: peer 12 (192.168.6.2:51820) speaks AmneziaWG 1.x
+[   41.498346] amneziawg: awgs: peer 13 (192.168.7.2:51820) speaks WireGuard
+[   46.706204] amneziawg: awgs: peer 11 (192.168.5.2:51820) speaks AmneziaWG 2.x without S3/S4
+[  109.586238] amneziawg: awgs: peer 27 (192.168.7.2:51820) speaks WireGuard
+[  109.586238] amneziawg: awgs: peer 25 (192.168.5.2:51820) speaks AmneziaWG 2.x
+[  109.587387] amneziawg: awgs: peer 25 (192.168.5.2:51820) speaks AmneziaWG 2.x without S3/S4
+[  110.098239] amneziawg: awgs: peer 23 (192.168.3.2:51820) speaks AmneziaWG 3.x without header protection
+[  110.098305] amneziawg: awgs: peer 24 (192.168.4.2:51820) speaks AmneziaWG 2.x
+[  110.610306] amneziawg: awgs: peer 26 (192.168.6.2:51820) speaks AmneziaWG 1.x
+[  114.246558] amneziawg: awgs: peer 37 (192.168.4.2:51820) speaks AmneziaWG 2.x
+[  114.246754] amneziawg: awgs: peer 38 (192.168.5.2:51820) speaks AmneziaWG 2.x without S3/S4
+[  114.246821] amneziawg: awgs: peer 36 (192.168.3.2:51820) speaks AmneziaWG 3.x without header protection
+[  114.246948] amneziawg: awgs: peer 40 (192.168.7.2:51820) speaks WireGuard
+[  114.247062] amneziawg: awgs: peer 39 (192.168.6.2:51820) speaks AmneziaWG 1.x
+[  139.282449] amneziawg: awgs: peer 43 (192.168.3.2:51820) speaks AmneziaWG 3.x without header protection
+[  139.370477] amneziawg: awgs: peer 44 (192.168.4.2:51820) speaks AmneziaWG 2.x
+[  139.378329] amneziawg: awgs: peer 45 (192.168.5.2:51820) speaks AmneziaWG 2.x without S3/S4
+[  144.402462] amneziawg: awgs: peer 46 (192.168.6.2:51820) speaks AmneziaWG 1.x
+[  149.770438] amneziawg: awgs: peer 47 (192.168.7.2:51820) speaks WireGuard
+[  213.010330] amneziawg: awgs: peer 61 (192.168.7.2:51820) speaks WireGuard
+[  213.010367] amneziawg: awgs: peer 60 (192.168.6.2:51820) speaks AmneziaWG 1.x
+[  213.010525] amneziawg: awgs: peer 58 (192.168.4.2:51820) speaks AmneziaWG 2.x
+[  213.522250] amneziawg: awgs: peer 57 (192.168.3.2:51820) speaks AmneziaWG 3.x without header protection
+[  213.522250] amneziawg: awgs: peer 59 (192.168.5.2:51820) speaks AmneziaWG 2.x without S3/S4
+@@ END dmesg
+[  217.513266] reboot: Power down
